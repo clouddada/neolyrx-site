@@ -23,7 +23,10 @@ test("server-renders the company homepage", async () => {
   assert.match(html, /研发与内部测试中/);
   assert.match(html, /architecture-sdk\.png/);
   assert.match(html, /architecture-control\.png/);
-  assert.match(html, /postmaster@abubot\.cn/);
+  assert.match(html, /contact@abubot\.cn/);
+  assert.match(html, /class="footer-status"/);
+  assert.match(html, /class="footer-nav"/);
+  assert.match(html, /class="footer-contact"/);
   assert.match(html, /href="\/privacy"/);
   assert.doesNotMatch(html, /可购买|正式上线|已发布/);
 });
@@ -33,5 +36,5 @@ test("server-renders the privacy page with the company contact", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /隐私政策/);
-  assert.match(html, /postmaster@abubot\.cn/);
+  assert.match(html, /contact@abubot\.cn/);
 });

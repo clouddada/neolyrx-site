@@ -55,6 +55,10 @@ const copy = {
     address: "中国（四川）自由贸易试验区成都高新区锦蜀街37号4栋2层203号",
     phoneLabel: "联系电话",
     emailLabel: "企业邮箱",
+    footerTagline: "智能终端 · 实时交互 · 软件研发",
+    footerStatus: "研发与内部测试中",
+    footerNavLabel: "页脚导航",
+    footerContactLabel: "企业邮箱",
     privacy: "隐私政策",
     footer: "© 2026 成都艺速光年信息科技有限公司",
   },
@@ -105,6 +109,10 @@ const copy = {
     address: "Room 203, 2F, Building 4, No. 37 Jinshu Street, Chengdu High-tech Zone, China (Sichuan) Pilot Free Trade Zone",
     phoneLabel: "Phone",
     emailLabel: "Email",
+    footerTagline: "Intelligent terminals · real-time interaction · software research",
+    footerStatus: "R&D and internal testing",
+    footerNavLabel: "Footer navigation",
+    footerContactLabel: "Company email",
     privacy: "Privacy policy",
     footer: "© 2026 Chengdu Yisu Guangnian Information Technology Co., Ltd.",
   },
@@ -130,7 +138,7 @@ export function CompanySite() {
           <BrandMark compact />
           <span><strong>NEOLYRX</strong><small>艺速光年</small></span>
         </a>
-        <nav aria-label="Primary navigation">
+        <nav aria-label={language === "zh" ? "主导航" : "Primary navigation"}>
           {t.nav.map((item, index) => <a href={`#${navTargets[index]}`} key={item}>{item}</a>)}
         </nav>
         <button
@@ -199,11 +207,29 @@ export function CompanySite() {
         <dl className="contact-list">
           <div><dt>{t.addressLabel}</dt><dd>{t.address}</dd></div>
           <div><dt>{t.phoneLabel}</dt><dd><a href="tel:+8613121191308">131 2119 1308</a></dd></div>
-          <div><dt>{t.emailLabel}</dt><dd><a href="mailto:postmaster@abubot.cn">postmaster@abubot.cn</a></dd></div>
+          <div><dt>{t.emailLabel}</dt><dd><a href="mailto:contact@abubot.cn">contact@abubot.cn</a></dd></div>
         </dl>
       </section>
 
-      <footer className="site-footer"><a className="wordmark footer-mark" href="#top" aria-label="NEOLYRX home"><BrandMark compact /><strong>NEOLYRX</strong></a><span>{t.footer}</span><a href="/privacy">{t.privacy}</a></footer>
+      <footer className="site-footer">
+        <div className="footer-upper">
+          <div className="footer-brand-block">
+            <a className="wordmark footer-mark" href="#top" aria-label="NEOLYRX home">
+              <BrandMark compact />
+              <span className="footer-brand-copy"><strong>NEOLYRX</strong><small>{t.footerTagline}</small></span>
+            </a>
+            <p className="footer-status"><span className="status-dot" />{t.footerStatus}</p>
+          </div>
+          <nav className="footer-nav" aria-label={t.footerNavLabel}>
+            {t.nav.map((item, index) => <a href={`#${navTargets[index]}`} key={item}>{item}</a>)}
+          </nav>
+          <div className="footer-contact">
+            <span>{t.footerContactLabel}</span>
+            <a href="mailto:contact@abubot.cn">contact@abubot.cn</a>
+          </div>
+        </div>
+        <div className="footer-lower"><span>{t.footer}</span><a href="/privacy">{t.privacy}</a></div>
+      </footer>
     </main>
   );
 }
