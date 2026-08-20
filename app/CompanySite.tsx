@@ -52,7 +52,7 @@ const copy = {
     company: "成都艺速光年信息科技有限公司",
     companyEn: "Chengdu Yisu Guangnian Information Technology Co., Ltd.",
     addressLabel: "办公地址",
-    address: "中国（四川）自由贸易试验区成都高新区锦蜀街37号4栋2层203号",
+    address: "中国四川省成都市双流区华阳街道博雅城市广场C1座511",
     phoneLabel: "联系电话",
     emailLabel: "企业邮箱",
     footerTagline: "智能终端 · 实时交互 · 软件研发",
@@ -106,7 +106,7 @@ const copy = {
     company: "Chengdu Yisu Guangnian Information Technology Co., Ltd.",
     companyEn: "成都艺速光年信息科技有限公司",
     addressLabel: "Address",
-    address: "Room 203, 2F, Building 4, No. 37 Jinshu Street, Chengdu High-tech Zone, China (Sichuan) Pilot Free Trade Zone",
+    address: "Room 511, Building C1, Boya City Plaza, Huayang Subdistrict, Shuangliu District, Chengdu, Sichuan, China",
     phoneLabel: "Phone",
     emailLabel: "Email",
     footerTagline: "Intelligent terminals · real-time interaction · software research",
@@ -206,7 +206,7 @@ export function CompanySite() {
         <div className="contact-copy"><p className="eyebrow">{t.contactKicker}</p><h2>{t.contactTitle}</h2><p className="company-name">{t.company}</p><p className="company-name-en">{t.companyEn}</p></div>
         <dl className="contact-list">
           <div><dt>{t.addressLabel}</dt><dd>{t.address}</dd></div>
-          <div><dt>{t.phoneLabel}</dt><dd><a href="tel:+8613121191308">131 2119 1308</a></dd></div>
+          <div><dt>{t.phoneLabel}</dt><dd><a href="tel:+8613818761607">138 1876 1607</a></dd></div>
           <div><dt>{t.emailLabel}</dt><dd><a href="mailto:contact@abubot.cn">contact@abubot.cn</a></dd></div>
         </dl>
       </section>

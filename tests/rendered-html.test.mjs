@@ -23,6 +23,8 @@ test("server-renders the company homepage", async () => {
   assert.match(html, /研发与内部测试中/);
   assert.match(html, /architecture-sdk\.png/);
   assert.match(html, /architecture-control\.png/);
+  assert.match(html, /中国四川省成都市双流区华阳街道博雅城市广场C1座511/);
+  assert.match(html, /138 1876 1607/);
   assert.match(html, /contact@abubot\.cn/);
   assert.match(html, /class="footer-status"/);
   assert.match(html, /class="footer-nav"/);
