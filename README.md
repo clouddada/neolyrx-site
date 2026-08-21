@@ -1,100 +1,56 @@
-# vinext-starter
+# NEOLYRX 官网
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+成都艺速光年信息科技有限公司的企业官网。网站用于展示公司基本信息、技术研发方向与公开联系方式；当前项目处于技术研发与内部验证阶段，不提供产品下载、注册、交易或其他面向公众的产品服务。
 
-## Prerequisites
+## 本地运行
 
-- Node.js `>=22.13.0`
-
-## Quick Start
+要求：Node.js 22.13 或更高版本。
 
 ```bash
 npm install
 npm run dev
+```
+
+浏览器打开终端显示的本地地址（通常为 `http://localhost:3000`）。
+
+## 发布前检查
+
+```bash
+npm test
+npm run lint
 npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+其中 `npm test` 会重新构建并检查首页与隐私页的关键文案、无障碍入口和图片尺寸信息。
 
-## Included Shape
+## 自行部署到阿里云服务器
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+本项目不依赖 ChatGPT Sites 或其他托管服务，可作为 Node 服务部署在自有 ECS 上。建议使用普通非 root 用户运行，并由 Nginx 对外提供 HTTPS：
 
-## Workspace Auth Headers
+```bash
+# 服务器上
+git clone <你的-gitee-仓库地址> abubot-site
+cd abubot-site
+npm ci
+npm run build
 
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+# 先以前台方式确认服务正常
+npm run start
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+确认可访问后，再用 systemd/PM2 守护 `npm run start`，并让 Nginx 反向代理到该服务端口。部署前应在 Nginx 配置域名与证书；不要把 API 密钥、邮箱密码或服务器账号写入仓库。
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+## 内容边界
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+- 对外公司名称：成都艺速光年信息科技有限公司
+- 对外联系邮箱：`contact@abubot.cn`
+- 产品与研发能力只作方向性介绍，未经确认不写“已上线”“可购买”“正式发布”等表述。
+- 修改联系信息、隐私政策或对外状态前，应同步检查中文与英文版本。
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+## 常用目录
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+- `app/CompanySite.tsx`：官网首页内容与交互
+- `app/globals.css`：视觉样式与响应式规则
+- `app/privacy/page.tsx`：隐私政策页
+- `public/`：官网 Logo 与架构示意图
+- `tests/rendered-html.test.mjs`：构建后的基础页面检查

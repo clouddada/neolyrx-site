@@ -3,20 +3,27 @@
 /* Architecture diagrams intentionally use native img elements so their full-width source can remain horizontally scrollable on small screens. */
 /* eslint-disable @next/next/no-img-element */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Language = "zh" | "en";
+
+const marqueeText = Array.from({ length: 10 }, () => "NEOLYRX").join("\u00a0\u00a0\u00a0\u00a0\u00a0/\u00a0\u00a0\u00a0\u00a0\u00a0");
+const imageDimensions = {
+  mark: { width: 1341, height: 1173 },
+  sdk: { width: 2473, height: 1036 },
+  control: { width: 3858, height: 2457 },
+} as const;
 
 const copy = {
   zh: {
     switchLabel: "EN",
     nav: ["关于我们", "技术能力", "研发方向", "联系我们"],
     eyebrow: "NEOLYRX · 艺速光年",
-    heroTitle: "把复杂能力，\n做成自然连接",
+    heroTitle: "让智能技术，\n成为自然体验",
     heroBody:
       "面向智能终端、人机交互与软件平台的技术研发，持续验证真实场景中的连接、感知与协同。",
     heroLink: "查看研发方向",
-    statusTitle: "研发与内部测试中",
+    statusTitle: "技术研发与内部验证阶段",
     statusBody:
       "相关项目正在进行技术验证与内部测试，当前不面向公众提供产品或服务。",
     aboutKicker: "ABOUT US",
@@ -55,10 +62,6 @@ const copy = {
     address: "中国四川省成都市双流区华阳街道博雅城市广场C1座511",
     phoneLabel: "联系电话",
     emailLabel: "企业邮箱",
-    footerTagline: "智能终端 · 实时交互 · 软件研发",
-    footerStatus: "研发与内部测试中",
-    footerNavLabel: "页脚导航",
-    footerContactLabel: "企业邮箱",
     privacy: "隐私政策",
     footer: "© 2026 成都艺速光年信息科技有限公司",
   },
@@ -66,11 +69,11 @@ const copy = {
     switchLabel: "中文",
     nav: ["About", "Capabilities", "R&D", "Contact"],
     eyebrow: "NEOLYRX · YISU GUANGNIAN",
-    heroTitle: "Turning complex capability\ninto natural connection",
+    heroTitle: "Making intelligent technology\nfeel natural",
     heroBody:
       "We research technology for intelligent terminals, human–machine interaction and software platforms, validating connection, perception and collaboration in real-world scenarios.",
     heroLink: "Explore our work",
-    statusTitle: "R&D and internal testing",
+    statusTitle: "Technology R&D and internal validation",
     statusBody:
       "Relevant projects are in technical validation and internal testing. No products or services are publicly offered at this stage.",
     aboutKicker: "ABOUT US",
@@ -109,10 +112,6 @@ const copy = {
     address: "Room 511, Building C1, Boya City Plaza, Huayang Subdistrict, Shuangliu District, Chengdu, Sichuan, China",
     phoneLabel: "Phone",
     emailLabel: "Email",
-    footerTagline: "Intelligent terminals · real-time interaction · software research",
-    footerStatus: "R&D and internal testing",
-    footerNavLabel: "Footer navigation",
-    footerContactLabel: "Company email",
     privacy: "Privacy policy",
     footer: "© 2026 Chengdu Yisu Guangnian Information Technology Co., Ltd.",
   },
@@ -121,25 +120,114 @@ const copy = {
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className={compact ? "brand-mark brand-mark-compact" : "brand-mark"}>
-      <img src="/neolyrx-mark.png" alt="" aria-hidden="true" />
+      <img
+        src="./neolyrx-mark.png"
+        alt=""
+        aria-hidden="true"
+        width={imageDimensions.mark.width}
+        height={imageDimensions.mark.height}
+      />
     </span>
   );
 }
 
 export function CompanySite() {
   const [language, setLanguage] = useState<Language>("zh");
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
+  const lastScrollY = useRef(0);
+  const lastTouchY = useRef<number | null>(null);
   const t = copy[language];
   const navTargets = ["about", "capabilities", "directions", "contact"];
 
+  useEffect(() => {
+    const getScrollY = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    lastScrollY.current = getScrollY();
+
+    const showHeader = () => setIsHeaderVisible(true);
+    const hideHeader = () => {
+      setIsHeaderVisible(false);
+      setIsMobileNavigationOpen(false);
+    };
+
+    const handleScroll = () => {
+      const currentScrollY = getScrollY();
+      const delta = currentScrollY - lastScrollY.current;
+
+      if (currentScrollY <= 8) {
+        showHeader();
+      } else if (delta <= -2) {
+        showHeader();
+      } else if (delta >= 2) {
+        hideHeader();
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    // 移动端到达滚动边界时，页面不一定继续触发 scroll；用手势方向补足，
+    // 让用户返回上方内容时仍能立即呼出导航。
+    const handleTouchStart = (event: TouchEvent) => {
+      lastTouchY.current = event.touches[0]?.clientY ?? null;
+    };
+    const handleTouchMove = (event: TouchEvent) => {
+      const currentTouchY = event.touches[0]?.clientY;
+      if (currentTouchY == null || lastTouchY.current == null) return;
+      const delta = currentTouchY - lastTouchY.current;
+      if (delta >= 3) showHeader();
+      if (delta <= -3) hideHeader();
+      lastTouchY.current = currentTouchY;
+    };
+    const handleTouchEnd = () => {
+      lastTouchY.current = null;
+    };
+    const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY <= -2) showHeader();
+      if (event.deltaY >= 2) hideHeader();
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchEnd);
+      window.removeEventListener("wheel", handleWheel);
+    };
+  }, []);
+
+  const handleNavigation = () => setIsMobileNavigationOpen(false);
+
   return (
-    <main className="site-shell" id="top">
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="NEOLYRX home">
+    <div className="site-shell" id="top">
+      <a className="skip-link" href="#main-content">{language === "zh" ? "跳至主要内容" : "Skip to main content"}</a>
+      <header
+        className={`site-header${isHeaderVisible ? "" : " is-hidden"}`}
+        aria-hidden={!isHeaderVisible}
+        inert={!isHeaderVisible}
+      >
+        <a className="wordmark" href="#top" aria-label="NEOLYRX home" translate="no" onClick={handleNavigation}>
           <BrandMark compact />
           <span><strong>NEOLYRX</strong><small>艺速光年</small></span>
         </a>
-        <nav aria-label={language === "zh" ? "主导航" : "Primary navigation"}>
-          {t.nav.map((item, index) => <a href={`#${navTargets[index]}`} key={item}>{item}</a>)}
+        <button
+          type="button"
+          className="mobile-nav-toggle"
+          aria-expanded={isMobileNavigationOpen}
+          aria-controls="primary-navigation"
+          aria-label={isMobileNavigationOpen ? (language === "zh" ? "关闭导航" : "Close navigation") : (language === "zh" ? "打开导航" : "Open navigation")}
+          onClick={() => setIsMobileNavigationOpen((open) => !open)}
+        >
+          <span /><span />
+        </button>
+        <nav id="primary-navigation" className={`site-nav${isMobileNavigationOpen ? " is-open" : ""}`} aria-label={language === "zh" ? "主导航" : "Primary navigation"}>
+          {t.nav.map((item, index) => <a href={`#${navTargets[index]}`} key={item} onClick={handleNavigation}>{item}</a>)}
         </nav>
         <button
           type="button"
@@ -152,6 +240,7 @@ export function CompanySite() {
         </button>
       </header>
 
+      <main id="main-content" tabIndex={-1}>
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">{t.eyebrow}</p>
@@ -159,7 +248,7 @@ export function CompanySite() {
           <p className="hero-body">{t.heroBody}</p>
           <a className="text-link" href="#directions">{t.heroLink}<span aria-hidden="true">↘</span></a>
         </div>
-        <div className="hero-art" aria-label="NEOLYRX logo">
+        <div className="hero-art" aria-label="NEOLYRX logo" translate="no">
           <div className="hero-word-text" aria-hidden="true">NEOLYRX</div>
           <div className="orb orb-one" /><div className="orb orb-two" />
           <div className="mark-stage"><BrandMark /></div>
@@ -167,7 +256,12 @@ export function CompanySite() {
         </div>
       </section>
 
-      <div className="marquee-band" aria-hidden="true"><span>NEOLYRX&nbsp; / &nbsp;NEOLYRX&nbsp; / &nbsp;NEOLYRX&nbsp; / &nbsp;NEOLYRX&nbsp; / &nbsp;NEOLYRX</span></div>
+      <section className="marquee-band" aria-label={language === "zh" ? "品牌动态标识" : "Brand motion identifier"}>
+        <div className="marquee-track" aria-hidden="true">
+          <span>{marqueeText}</span>
+          <span>{marqueeText}</span>
+        </div>
+      </section>
 
       <section className="status-banner" aria-label={t.statusTitle}>
         <span className="status-dot" />
@@ -190,8 +284,8 @@ export function CompanySite() {
       <section className="architecture-section" aria-labelledby="architecture-title">
         <div className="architecture-heading"><div><p className="eyebrow">{t.architectureKicker}</p><h2 id="architecture-title">{t.architectureTitle}</h2></div><p>{t.architectureBody}</p></div>
         <div className="architecture-gallery">
-          <figure><div className="architecture-frame"><img src="/architecture-sdk.png" alt={t.architectureCaptions[0][0]} loading="lazy" /></div><figcaption><strong>{t.architectureCaptions[0][0]}</strong><span>{t.architectureCaptions[0][1]}</span></figcaption></figure>
-          <figure><div className="architecture-frame"><img src="/architecture-control.png" alt={t.architectureCaptions[1][0]} loading="lazy" /></div><figcaption><strong>{t.architectureCaptions[1][0]}</strong><span>{t.architectureCaptions[1][1]}</span></figcaption></figure>
+          <figure><div className="architecture-frame"><img src="./architecture-sdk.png" alt={t.architectureCaptions[0][0]} loading="lazy" width={imageDimensions.sdk.width} height={imageDimensions.sdk.height} sizes="(max-width: 760px) 700px, 50vw" /></div><figcaption><strong>{t.architectureCaptions[0][0]}</strong><span>{t.architectureCaptions[0][1]}</span></figcaption></figure>
+          <figure><div className="architecture-frame"><img src="./architecture-control.png" alt={t.architectureCaptions[1][0]} loading="lazy" width={imageDimensions.control.width} height={imageDimensions.control.height} sizes="(max-width: 760px) 700px, 50vw" /></div><figcaption><strong>{t.architectureCaptions[1][0]}</strong><span>{t.architectureCaptions[1][1]}</span></figcaption></figure>
         </div>
       </section>
 
@@ -206,30 +300,15 @@ export function CompanySite() {
         <div className="contact-copy"><p className="eyebrow">{t.contactKicker}</p><h2>{t.contactTitle}</h2><p className="company-name">{t.company}</p><p className="company-name-en">{t.companyEn}</p></div>
         <dl className="contact-list">
           <div><dt>{t.addressLabel}</dt><dd>{t.address}</dd></div>
-          <div><dt>{t.phoneLabel}</dt><dd><a href="tel:+8613818761607">138 1876 1607</a></dd></div>
-          <div><dt>{t.emailLabel}</dt><dd><a href="mailto:contact@abubot.cn">contact@abubot.cn</a></dd></div>
+          <div><dt>{t.phoneLabel}</dt><dd><a className="contact-link" href="tel:+8613818761607">138 1876 1607</a></dd></div>
+          <div><dt>{t.emailLabel}</dt><dd><a className="contact-link" href="mailto:contact@abubot.cn">contact@abubot.cn</a></dd></div>
         </dl>
       </section>
+      </main>
 
       <footer className="site-footer">
-        <div className="footer-upper">
-          <div className="footer-brand-block">
-            <a className="wordmark footer-mark" href="#top" aria-label="NEOLYRX home">
-              <BrandMark compact />
-              <span className="footer-brand-copy"><strong>NEOLYRX</strong><small>{t.footerTagline}</small></span>
-            </a>
-            <p className="footer-status"><span className="status-dot" />{t.footerStatus}</p>
-          </div>
-          <nav className="footer-nav" aria-label={t.footerNavLabel}>
-            {t.nav.map((item, index) => <a href={`#${navTargets[index]}`} key={item}>{item}</a>)}
-          </nav>
-          <div className="footer-contact">
-            <span>{t.footerContactLabel}</span>
-            <a href="mailto:contact@abubot.cn">contact@abubot.cn</a>
-          </div>
-        </div>
-        <div className="footer-lower"><span>{t.footer}</span><a href="/privacy">{t.privacy}</a></div>
+        <div className="footer-lower"><span>{t.footer}</span><a href="privacy/">{t.privacy}</a></div>
       </footer>
-    </main>
+    </div>
   );
 }
